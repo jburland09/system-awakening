@@ -29,3 +29,4 @@ IMPORTANT
 TO MAKE A NATIVE APK LATER
 This PWA can be wrapped with a tool such as Capacitor and built in Android Studio.
 That requires an Android build environment and signing configuration.
+system: awakening - version 1.0
