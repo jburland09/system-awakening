@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091321">
+<meta name="description" content="Your personal real-life levelling system.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>System Awakening</title>
+<style>
+:root{color-scheme:dark;--bg:#08111e;--panel:#101e30;--line:#29435f;--blue:#76caff;--muted:#9aadc4;--text:#edf6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#18385b 0,#08111e 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:18px 14px 40px}.hero,.panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14243a,#0c1726);padding:16px;margin-bottom:12px}
+.hero{text-align:center;background:radial-gradient(ellipse at top,#214d78,#0b1524 75%);padding:22px 16px}
+.eyebrow{font-size:10px;letter-spacing:.25em;color:var(--blue);font-weight:800}.title{font-size:26px;letter-spacing:.12em;font-weight:900;margin:8px 0}.muted{color:var(--muted)}.blue{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.metric{background:#142b44;padding:11px;border-radius:11px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:27px;color:var(--blue)}
+.bar{height:8px;background:#26384d;border-radius:20px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#277bd2,#82d8ff);width:0}
+nav{display:flex;gap:4px;overflow:auto;padding:4px;background:#0a1726;border-radius:12px;margin:14px 0}nav button{flex:1;min-width:65px;border:0;border-radius:8px;padding:10px 5px;background:transparent;color:var(--muted);font-size:12px}nav button.active{background:#21466b;color:#c3e9ff}
+h2{font-size:16px;margin:0 0 6px}p{line-height:1.5}.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #293b52}.row:last-child{border:0}.row label{flex:1;font-size:14px}.row input[type=checkbox]{width:19px;height:19px;accent-color:#55baff}
+button,.btn{cursor:pointer;border:1px solid #41688e;background:#17324e;color:#b9e4ff;border-radius:9px;padding:10px 12px;font-size:13px}button:disabled{opacity:.4;cursor:not-allowed}.wide{width:100%;margin-top:10px}
+input[type=text],textarea,select{width:100%;padding:11px;border:1px solid #40546e;border-radius:9px;background:#091625;color:var(--text);font:inherit;margin-top:8px}textarea{resize:vertical}
+.stat{display:grid;grid-template-columns:1fr auto;gap:7px;margin:15px 0}.stat input{grid-column:1/3;width:100%;accent-color:#58baff}
+.node{border:1px solid #375575;border-radius:11px;padding:12px;margin:8px 0;background:#102039}.hidden{display:none!important}.tag{font-size:10px;color:var(--blue);letter-spacing:.08em}
+footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.15em;padding:16px}
+@media(min-width:600px){main{padding-top:28px}.hero{padding:28px}}
+</style>
+</head>
+<body><main>
+<header class="hero">
+ <div class="eyebrow">THE SYSTEM HAS AWAKENED</div><div class="title">PLAYER STATUS</div><div class="muted" style="font-size:12px">YOUR JOURNEY BEGINS HERE</div>
+ <div class="grid">
+  <div class="metric"><small>LEVEL</small><strong id="level">1</strong></div>
+  <div class="metric"><small>RANK</small><strong id="rank">E</strong></div>
+  <div class="metric"><small>TOTAL XP</small><strong id="xp">0</strong></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px"><span class="muted">EXPERIENCE</span><span id="xptext" class="blue">0 / 100 XP</span></div>
+ <div class="bar"><div class="fill" id="xpbar"></div></div><p class="muted" id="next" style="font-size:12px;margin-bottom:0">100 XP to next level</p>
+</header>
+<div class="panel"><div class="tag">CURRENT STORYLINE</div><h2 id="chapter" style="margin-top:8px">CHAPTER 1: THE AWAKENING</h2><p id="story" class="muted" style="margin-bottom:0">Your journey starts with a decision: to become more intentional about the person you are becoming.</p></div>
+<nav>
+<button class="active" data-tab="quests">Quests</button><button data-tab="stats">Attributes</button><button data-tab="skills">Skills</button><button data-tab="faith">Faith</button><button data-tab="records">Records</button>
+</nav>
+<section id="quests">
+ <div class="panel"><h2>DAILY MISSIONS <span class="blue" style="float:right;font-size:12px">20 XP EACH</span></h2><p class="muted" style="font-size:12px">A balanced set across your six development paths.</p><div id="daily"></div><button id="regen" class="wide">GENERATE NEW DAILY QUESTS</button></div>
+ <div class="panel"><h2>WEEKLY MISSIONS <span class="blue" style="float:right;font-size:12px">50 XP EACH</span></h2><div id="weekly"></div></div>
+ <div class="panel"><h2>PERSONAL OBJECTIVE</h2><input id="goal" type="text" maxlength="120" placeholder="Your biggest goal..."><button id="savegoal" class="wide">SAVE OBJECTIVE</button><p id="goalmsg" class="muted"></p></div>
+</section>
+<section id="stats" class="hidden"><div class="panel"><h2>PLAYER ATTRIBUTES</h2><p class="muted" style="font-size:12px">Self-assessed development levels. These are reflections, not measures of your worth.</p><div id="statslist"></div></div></section>
+<section id="skills" class="hidden"><div class="panel"><h2>HUNTER SKILL TREE</h2><p class="muted" style="font-size:12px">Unlock development milestones with earned XP. XP is not spent.</p><div id="skilltree"></div></div></section>
+<section id="faith" class="hidden">
+ <div class="panel"><div class="tag">SPIRITUAL DEVELOPMENT</div><h2 style="font-size:23px;margin-top:8px">WALK WITH GOD</h2><p class="muted">Build a closer relationship with God through prayer, Scripture, the sacraments, charity and everyday Christian living. XP is only a habit tracker: God's love is never something you have to earn.</p></div>
+ <div class="panel"><h2>DAILY SPIRITUAL PRACTICES</h2><div id="faithdaily"></div></div>
+ <div class="panel"><h2>WEEKLY CATHOLIC PRACTICES</h2><div id="faithweekly"></div></div>
+ <div class="panel"><h2>SPIRITUAL REFLECTION</h2><textarea id="prayer" rows="4" maxlength="1500" placeholder="What are you grateful for? What would you like to pray about?"></textarea><button id="saveprayer" class="wide">SAVE REFLECTION</button><p id="prayermsg" class="muted"></p><p class="muted" style="font-size:12px">A simple rhythm: morning offering, Gospel reading, acts of kindness, evening prayer and Sunday Mass.</p></div>
+</section>
+<section id="records" class="hidden">
+ <div class="panel"><h2>RANK EXAMINATIONS</h2><p class="muted" style="font-size:12px">Milestones acknowledge progress; they are not a measure of your worth.</p><div id="exams"></div></div>
+ <div class="panel"><h2>ACHIEVEMENTS</h2><div id="achievements"></div></div>
+ <div class="panel"><h2>QUEST HISTORY</h2><div id="history" class="muted" style="font-size:12px">No completed quests yet.</div></div>
+ <div class="panel"><h2>BACKUP & RESTORE</h2><p class="muted" style="font-size:12px">Progress is stored on this device. Export backups regularly.</p><button id="export" class="wide">EXPORT BACKUP</button><label class="btn wide" style="display:block;text-align:center;margin-top:8px">IMPORT BACKUP<input id="import" type="file" accept=".json" style="display:none"></label><button id="reset" class="wide">RESET ALL PROGRESS</button><p id="datamsg" class="muted"></p></div>
+</section>
+<footer>SYSTEM AWAKENING · PERSONAL DEVELOPMENT</footer>
+</main>
+<script>
+(()=>{
+const KEY='system-awakening-pwa-v1';
+const $=id=>document.getElementById(id);
+const pool=[
+['Fitness','Complete a suitable physical activity'],['Fitness','Take a walk or do mobility work'],
+['Education','Study a topic for a focused session'],['Education','Review something you learned'],
+['Discipline','Complete your most important task'],['Discipline','Organise tomorrow’s priorities'],
+['Social','Have a meaningful conversation'],['Social','Reach out to someone you value'],
+['Mental','Take time for reflection or mindfulness'],['Mental','Write down three things you are grateful for'],
+['Faith','Spend a few minutes in personal prayer'],['Faith','Read a passage from the Gospel'],['Faith','Pray for someone else'],['Faith','Practise an act of kindness']];
+const weeklyPool=[['Fitness','Do an enjoyable physical activity'],['Education','Complete a weekly study review'],['Discipline','Review your habits and routines'],['Social','Make time for a meaningful connection'],['Mental','Reflect on a challenge and what you learned'],['Faith','Attend Sunday Mass'],['Faith','Do an act of charity or service'],['Faith','Learn about a Catholic teaching']];
+const faithDaily=['Morning offering or personal prayer','Read a short passage of Scripture','Pause to thank God for something','Pray for someone else','Reflect on how to live with kindness'];
+const faithWeekly=['Attend Sunday Mass','Learn about Catholic teaching','Consider an act of charity or service','Set aside time for longer prayer'];
+const skillData=[['Strength','Fitness',100],['Scholar','Education',100],['Steadfast','Discipline',150],['Communicator','Social',150],['Reflective Mind','Mental',150],['Prayerful Heart','Faith',100],['Scripture Explorer','Faith',200],['Servant Heart','Faith',250],['Master of Habits','Discipline',400],['Well-Rounded Hunter','All',600]];
+const fresh=()=>({xp:0,stats:{Strength:1,Intelligence:1,Discipline:1,Social:1,Mental:1,Faith:1},daily:[],weekly:[],faith:[],faithweekly:[],skills:[],exams:[],goal:'',prayer:'',history:[],day:'',week:'',achievements:[]});
+let data;try{data={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('datamsg').textContent='Storage unavailable. Export a backup.'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const level=()=>Math.floor(data.xp/100)+1,rank=()=>level()>=50?'S':level()>=30?'A':level()>=20?'B':level()>=10?'C':level()>=5?'D':'E';
+const date=()=>new Date().toLocaleDateString('en-CA');
+const monday=()=>{let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toLocaleDateString('en-CA')};
+function pick(a,n){let b=[...a],out=[];while(b.length&&out.length<n)out.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return out}
+function generateDaily(){data.daily=pick(pool,6).map(x=>({category:x[0],name:x[1],done:false}));data.day=date();save()}
+function addXP(n,name){data.xp+=n;data.history.unshift({name,amount:n,date:date()});data.history=data.history.slice(0,100);save();render()}
+function initPeriods(){if(data.day!==date())generateDaily();if(data.week!==monday()){data.week=monday();data.weekly=pick(weeklyPool,4).map(x=>({category:x[0],name:x[1],done:false}));data.faithweekly=faithWeekly.map(name=>({name,done:false}));save()}if(!data.faith.length)data.faith=faithDaily.map(name=>({name,done:false}))}
+function checklist(items,id,xp){$(id).innerHTML='';items.forEach(q=>{let row=document.createElement('div');row.className='row';row.innerHTML=`<input type="checkbox" ${q.done?'checked':''} aria-label="Complete ${esc(q.name)}"><label>${esc(q.name)}<div class="muted" style="font-size:10px">${esc(q.category||'PERSONAL PRACTICE')}</div></label><span class="blue" style="font-size:11px;white-space:nowrap">+${xp} XP</span>`;row.querySelector('input').addEventListener('change',e=>{q.done=e.target.checked;if(e.target.checked)addXP(xp,q.name);else{data.xp=Math.max(0,data.xp-xp);data.history.unshift({name:'Reversed: '+q.name,amount:0,date:date()});save();render()}});$(id).append(row)})}
+function render(){
+ initPeriods();$('level').textContent=level();$('rank').textContent=rank();$('xp').textContent=data.xp;$('xptext').textContent=(data.xp%100)+' / 100 XP';$('xpbar').style.width=(data.xp%100)+'%';$('next').textContent=(100-data.xp%100)+' XP to next level';
+ let chapters=level()>=50?['CHAPTER 6: THE AWAKENED','Keep growing with humility and purpose.']:level()>=30?['CHAPTER 5: THE ASCENSION','Your consistency is building a strong foundation.']:level()>=20?['CHAPTER 4: THE TRIALS','Balance all six paths and keep developing.']:level()>=10?['CHAPTER 3: THE HUNTER','You have moved beyond the beginning.']:level()>=5?['CHAPTER 2: THE FIRST TEST','Build consistency through small actions.']:['CHAPTER 1: THE AWAKENING','Your journey starts with a decision to become more intentional.'];
+ $('chapter').textContent=chapters[0];$('story').textContent=chapters[1];
+ checklist(data.daily,'daily',20);checklist(data.weekly,'weekly',50);checklist(data.faith,'faithdaily',20);checklist(data.faithweekly,'faithweekly',50);
+ $('goal').value=data.goal;$('prayer').value=data.prayer;
+ $('statslist').innerHTML=Object.entries(data.stats).map(([name,val])=>`<div class="stat"><label>${esc(name)}</label><span class="blue">${val}/10</span><input type="range" min="1" max="10" value="${val}" data-stat="${esc(name)}"></div>`).join('');
+ document.querySelectorAll('[data-stat]').forEach(el=>el.addEventListener('input',()=>{data.stats[el.dataset.stat]=Number(el.value);el.previousElementSibling.textContent=el.value+'/10';save()}));
+ $('skilltree').innerHTML=skillData.map((s,i)=>`<div class="node"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s[0])}</b><span class="blue" style="font-size:11px">${data.skills.includes(i)?'UNLOCKED':s[2]+' XP'}</span></div><p class="muted" style="font-size:12px;margin-bottom:0">${esc(s[1])} development path</p><button class="wide" data-skill="${i}" ${data.skills.includes(i)||data.xp<s[2]?'disabled':''}>${data.skills.includes(i)?'SKILL UNLOCKED':'UNLOCK SKILL'}</button></div>`).join('');
+ document.querySelectorAll('[data-skill]').forEach(b=>b.addEventListener('click',()=>{data.skills.push(Number(b.dataset.skill));save();render()}));
+ const exams=[['D',5],['C',10],['B',20],['A',30],['S',50]];
+ $('exams').innerHTML=exams.map(([r,l])=>`<div class="row"><label><b>${r}-Rank examination</b><div class="muted" style="font-size:11px">Reach level ${l}</div></label><span class="blue">${data.exams.includes(r)?'PASSED':level()>=l?'READY':'LOCKED'}</span><button data-exam="${r}" ${data.exams.includes(r)||level()<l?'disabled':''}>${data.exams.includes(r)?'✓':'Pass'}</button></div>`).join('');
+ document.querySelectorAll('[data-exam]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Confirm you have reached this milestone?')){data.exams.push(b.dataset.exam);save();render()}}));
+ let achievements=[['First mission',data.history.some(x=>x.amount>0)],['Faith in action',data.history.some(x=>/prayer|gospel|mass|charity/i.test(x.name))],['Rising hunter',level()>=5],['C-rank hunter',level()>=10],['Dedicated',data.history.filter(x=>x.amount>0).length>=20],['Century club',data.xp>=1000],['First skill',data.skills.length>=1]];
+ $('achievements').innerHTML=achievements.map(x=>`<div class="row"><label>${x[1]?'🏆':'🔒'} ${x[0]}</label><span class="muted">${x[1]?'Unlocked':'Locked'}</span></div>`).join('');
+ $('history').innerHTML=data.history.length?data.history.slice(0,25).map(x=>`<div class="row"><label>${esc(x.name)}<div class="muted" style="font-size:10px">${esc(x.date)}</div></label><span class="blue">+${x.amount} XP</span></div>`).join(''):'No completed quests yet.';
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['quests','stats','skills','faith','records'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+$('regen').onclick=()=>{if(confirm('Generate a fresh set of daily quests? Previously earned XP stays recorded.'))generateDaily(),render()};
+$('savegoal').onclick=()=>{data.goal=$('goal').value;save();$('goalmsg').textContent='Objective saved.'};
+$('saveprayer').onclick=()=>{data.prayer=$('prayer').value;save();$('prayermsg').textContent='Reflection saved on this device.'};
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='system-awakening-backup.json';a.click();URL.revokeObjectURL(u)};
+$('import').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Number.isFinite(d.xp)||!Array.isArray(d.daily))throw Error();data={...fresh(),...d};save();render();$('datamsg').textContent='Backup restored.'}catch(err){$('datamsg').textContent='Invalid backup file.'}e.target.value=''};
+$('reset').onclick=()=>{if(confirm('Reset all progress? Export a backup first if needed.')){data=fresh();generateDaily();render()}};
+render();
+})();
+</script><script>if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script></body></html>
